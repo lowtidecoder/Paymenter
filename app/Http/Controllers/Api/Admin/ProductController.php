@@ -9,6 +9,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'Products', weight: 2)]
@@ -29,7 +30,7 @@ class ProductController extends ApiController
     {
         // Fetch products with pagination
         $products = QueryBuilder::for(Product::class)
-            ->allowedFilters(['name', 'slug', 'category_id', 'server_id', 'hidden', 'allow_quantity'])
+            ->allowedFilters(['name', 'slug', AllowedFilter::exact('category_id'), AllowedFilter::exact('server_id'), AllowedFilter::exact('hidden'), 'allow_quantity'])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
             ->allowedSorts(['id', 'created_at', 'updated_at', 'name', 'sort', 'stock'])
             ->simplePaginate(request('per_page', 15));
