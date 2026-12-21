@@ -11,6 +11,7 @@ use App\Http\Resources\TicketMessageResource;
 use App\Models\TicketMessage;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'Ticket Messages', weight: 6)]
@@ -31,9 +32,9 @@ class TicketMessageController extends ApiController
     {
         // Fetch ticketMessages with pagination
         $ticketMessages = QueryBuilder::for(TicketMessage::class)
-            ->allowedFilters(['id', 'currency_code'])
+           ->allowedFilters([AllowedFilter::exact('id')])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
-            ->allowedSorts(['id', 'created_at', 'updated_at', 'currency_code'])
+            ->allowedSorts(['id', 'created_at', 'updated_at'])
             ->simplePaginate(request('per_page', 15));
 
         // Return the ticketMessages as a JSON response
