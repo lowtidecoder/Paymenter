@@ -12,6 +12,7 @@ use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'Orders', weight: 2)]
@@ -31,7 +32,7 @@ class OrderController extends ApiController
     {
         // Fetch orders with pagination
         $orders = QueryBuilder::for(Order::class)
-            ->allowedFilters(['id', 'currency_code'])
+            ->allowedFilters([AllowedFilter::exact('id'), 'currency_code'])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
             ->allowedSorts(['id', 'created_at', 'updated_at', 'currency_code'])
             ->simplePaginate(request('per_page', 15));
