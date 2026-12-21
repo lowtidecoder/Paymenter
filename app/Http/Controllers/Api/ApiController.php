@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
+use Spatie\QueryBuilder\AllowedInclude;
 use Spatie\QueryBuilder\QueryBuilder;
 
 abstract class ApiController extends Controller
@@ -28,6 +29,10 @@ abstract class ApiController extends Controller
         'plans.prices' => 'products',
     ];
 
+    const INCLUDE_RELATIONS = [
+        'assigned_to' => 'assignedTo',
+    ];
+
     protected function allowedIncludes($includes = []): array
     {
         // Check if user has permission to include the specified relationships
@@ -37,7 +42,9 @@ abstract class ApiController extends Controller
             // Check if the include is mapped to a specific relation
             $relation = self::MAPPED_INCLUDES[$include] ?? $include;
             if (in_array('admin.' . $relation . '.view', request()->attributes->get('api_key_permissions', []))) {
-                $allowedIncludes[] = $include;
+                $allowedIncludes[] = isset(self::INCLUDE_RELATIONS[$include])
+                    ? AllowedInclude::relationship($include, self::INCLUDE_RELATIONS[$include])
+                    : $include;
             }
         }
 
