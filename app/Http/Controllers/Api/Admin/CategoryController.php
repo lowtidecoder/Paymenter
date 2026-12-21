@@ -9,6 +9,7 @@ use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'Categories', weight: 1)]
@@ -29,7 +30,7 @@ class CategoryController extends ApiController
     {
         // Fetch categories with pagination
         $categories = QueryBuilder::for(Category::class)
-            ->allowedFilters(['name', 'parent_id', 'slug'])
+            ->allowedFilters(['name', AllowedFilter::exact('parent_id'), 'slug'])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
             ->allowedSorts(['id', 'created_at', 'updated_at', 'name'])
             ->simplePaginate(request('per_page', 15));
