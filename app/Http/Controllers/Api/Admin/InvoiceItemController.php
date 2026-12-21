@@ -12,6 +12,7 @@ use App\Http\Resources\InvoiceItemResource;
 use App\Models\InvoiceItem;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'InvoiceItems', weight: 5)]
@@ -30,7 +31,7 @@ class InvoiceItemController extends ApiController
     {
         // Fetch invoices with pagination
         $invoices = QueryBuilder::for(InvoiceItem::class)
-            ->allowedFilters(['id', 'quantity', 'price', 'reference_type', 'reference_id'])
+            ->allowedFilters([AllowedFilter::exact('id'), AllowedFilter::exact('quantity'), AllowedFilter::exact('price'), 'reference_type', AllowedFilter::exact('reference_id')])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
             ->allowedSorts(['id', 'created_at', 'updated_at', 'quantity', 'price'])
             ->simplePaginate(request('per_page', 15));
