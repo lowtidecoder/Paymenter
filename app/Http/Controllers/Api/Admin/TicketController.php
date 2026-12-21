@@ -12,6 +12,7 @@ use App\Http\Resources\TicketResource;
 use App\Models\Ticket;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'Tickets', weight: 5)]
@@ -32,9 +33,9 @@ class TicketController extends ApiController
     {
         // Fetch tickets with pagination
         $tickets = QueryBuilder::for(Ticket::class)
-            ->allowedFilters(['id', 'currency_code', 'user_id', 'status', 'priority', 'department'])
+            ->allowedFilters([AllowedFilter::exact('id'), AllowedFilter::exact('user_id'), 'status', 'priority', 'department'])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
-            ->allowedSorts(['id', 'created_at', 'updated_at', 'currency_code', 'status', 'priority', 'department'])
+            ->allowedSorts(['id', 'created_at', 'updated_at', 'status', 'priority', 'department'])
             ->simplePaginate(request('per_page', 15));
 
         // Return the tickets as a JSON response
