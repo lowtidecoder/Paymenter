@@ -21,6 +21,14 @@ class TicketResource extends JsonApiResource
     public $relationships = [
         'messages' => TicketMessageResource::class,
         'user' => UserResource::class,
-        'assigned_to' => UserResource::class,
     ];
+
+    public function toRelationships($request): array
+    {
+        return array_merge(parent::toRelationships($request), [
+            'assigned_to' => fn () => $this->whenLoaded('assignedTo', function () {
+                return $this->assignedTo ? UserResource::make($this->assignedTo) : null;
+            }),
+        ]);
+    }
 }
