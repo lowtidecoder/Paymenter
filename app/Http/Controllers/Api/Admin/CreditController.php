@@ -12,6 +12,7 @@ use App\Http\Resources\CreditResource;
 use App\Models\Credit;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group(name: 'Credits', weight: 4)]
@@ -30,7 +31,7 @@ class CreditController extends ApiController
     {
         // Fetch credits with pagination
         $credits = QueryBuilder::for(Credit::class)
-            ->allowedFilters(['id', 'currency_code', 'user_id'])
+            ->allowedFilters([AllowedFilter::exact('id'), 'currency_code', AllowedFilter::exact('user_id')])
             ->allowedIncludes($this->allowedIncludes(self::INCLUDES))
             ->allowedSorts(['id', 'created_at', 'updated_at', 'currency_code'])
             ->simplePaginate(request('per_page', 15));
